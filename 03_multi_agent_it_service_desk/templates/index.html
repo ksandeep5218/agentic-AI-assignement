@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Agent IT Service Desk | Assignment 03</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-blue-500 selection:text-white">
+
+    <!-- Top Navigation -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <a href="/" class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/30">
+                        <i class="fa-solid fa-headset text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg text-white leading-tight">Multi-Agent IT Service Desk</h1>
+                        <p class="text-xs text-blue-400 font-medium">Assignment 03 • 5 Specialized Agents & SQLite</p>
+                    </div>
+                </a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2 px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-xs">
+                    <span class="w-2 h-2 rounded-full {{ 'bg-emerald-400 animate-pulse' if health.connected else 'bg-rose-500' }}"></span>
+                    <span class="text-slate-300">Agents: <strong class="text-white">5 Active</strong> • DB: <strong class="text-white">SQLite</strong></span>
+                </div>
+                <a href="http://127.0.0.1:5000" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-grid-2 text-blue-400"></i>
+                    <span>All Projects Hub</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Body -->
+    <main class="flex-1 max-w-7xl mx-auto px-6 py-6 w-full grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Column: Submit Ticket & Quick Scenarios -->
+        <div class="lg:col-span-5 space-y-5">
+            
+            <!-- Ticket Submission Form -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+                <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-blue-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                <h2 class="text-base font-semibold text-white mb-1 flex items-center space-x-2">
+                    <i class="fa-solid fa-ticket text-blue-400"></i>
+                    <span>Submit IT Service Request</span>
+                </h2>
+                <p class="text-xs text-slate-400 mb-4">Autonomous agents will coordinate across Manager, Troubleshooting, Knowledge, Database, and Response roles.</p>
+
+                <form id="ticketForm" onsubmit="handleTicketSubmit(event)" class="space-y-4">
+                    <!-- Employee Selector -->
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Reporting Employee</label>
+                        <select id="empSelect" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-blue-500">
+                            {% for emp in employees %}
+                            <option value="{{ emp.emp_code }}">
+                                {{ emp.name }} ({{ emp.emp_code }} - {{ emp.department }} / {{ emp.role }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Issue Description -->
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Issue Description</label>
+                        <textarea id="issueInput" rows="4" placeholder="Describe the technical issue in detail (e.g. 'VPN is not connecting from home network')..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 focus:outline-none focus:border-blue-500 transition" required></textarea>
+                    </div>
+
+                    <!-- Quick Preset Buttons -->
+                    <div>
+                        <span class="text-[11px] text-slate-400 block mb-2 font-medium">Quick Test Scenarios (from Assignment):</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="setPreset('VPN is not connecting from home. Getting Gateway Timeout on GlobalProtect since morning.')" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-blue-300 px-2.5 py-1 rounded-lg border border-slate-700 transition">
+                                🌐 VPN Not Connecting (Slide 5)
+                            </button>
+                            <button type="button" onclick="setPreset('Docker Desktop failed to start on Windows 11 with hypervisor error.')" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-blue-300 px-2.5 py-1 rounded-lg border border-slate-700 transition">
+                                🐳 Docker WSL Error
+                            </button>
+                            <button type="button" onclick="setPreset('BitLocker 48-digit recovery key prompt on boot after BIOS update.')" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1 rounded-lg border border-slate-700 transition">
+                                🔒 BitLocker (Escalation Case)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="submitBtn" class="w-full py-3 px-4 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white text-xs font-semibold rounded-xl shadow-lg shadow-blue-500/25 transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-bolt"></i>
+                        <span>Dispatch to Multi-Agent Pipeline</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Recent Tickets Table -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center space-x-1.5">
+                        <i class="fa-solid fa-list-check text-blue-400"></i>
+                        <span>Ticket Ledger (SQLite)</span>
+                    </h3>
+                </div>
+                <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {% for t in tickets %}
+                    <div class="p-3 bg-slate-950/70 border border-slate-800 rounded-xl flex items-center justify-between text-xs">
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <span class="font-bold text-white">{{ t.ticket_number }}</span>
+                                <span class="text-[10px] text-slate-400">{{ t.category }}</span>
+                            </div>
+                            <p class="text-slate-300 text-[11px] truncate max-w-xs mt-0.5">{{ t.subject }}</p>
+                        </div>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border {{ 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' if t.status == 'CLOSED' or t.status == 'RESOLVED' else 'bg-amber-500/20 text-amber-300 border-amber-500/30' }}">
+                            {{ t.status }}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Column: Live Multi-Agent Execution Tracer -->
+        <div class="lg:col-span-7 space-y-5">
+            
+            <!-- Agent Workflow Architecture Banner -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Multi-Agent Delegation Pipeline</h3>
+                <div class="grid grid-cols-5 gap-2 text-center text-[11px]">
+                    <div class="p-2 rounded-xl bg-slate-950 border border-slate-800 flex flex-col items-center">
+                        <i class="fa-solid fa-database text-blue-400 text-base mb-1"></i>
+                        <span class="font-semibold text-white">Database</span>
+                        <span class="text-[10px] text-slate-400">Device/User DB</span>
+                    </div>
+                    <div class="p-2 rounded-xl bg-slate-950 border border-slate-800 flex flex-col items-center">
+                        <i class="fa-solid fa-user-tie text-indigo-400 text-base mb-1"></i>
+                        <span class="font-semibold text-white">Manager</span>
+                        <span class="text-[10px] text-slate-400">Classify & Route</span>
+                    </div>
+                    <div class="p-2 rounded-xl bg-slate-950 border border-slate-800 flex flex-col items-center">
+                        <i class="fa-solid fa-screwdriver-wrench text-cyan-400 text-base mb-1"></i>
+                        <span class="font-semibold text-white">Troubleshoot</span>
+                        <span class="text-[10px] text-slate-400">Root Cause</span>
+                    </div>
+                    <div class="p-2 rounded-xl bg-slate-950 border border-slate-800 flex flex-col items-center">
+                        <i class="fa-solid fa-book-bookmark text-emerald-400 text-base mb-1"></i>
+                        <span class="font-semibold text-white">Knowledge</span>
+                        <span class="text-[10px] text-slate-400">Runbook Search</span>
+                    </div>
+                    <div class="p-2 rounded-xl bg-slate-950 border border-slate-800 flex flex-col items-center">
+                        <i class="fa-solid fa-circle-check text-violet-400 text-base mb-1"></i>
+                        <span class="font-semibold text-white">Response</span>
+                        <span class="text-[10px] text-slate-400">Resolve / Escalate</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Agent Trace Cards Container -->
+            <div id="traceContainer" class="space-y-4">
+                
+                <!-- Initial Idle Placeholder -->
+                <div id="idleTrace" class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-12 text-center">
+                    <div class="w-16 h-16 rounded-2xl bg-slate-800 text-slate-500 flex items-center justify-center text-2xl mx-auto mb-4">
+                        <i class="fa-solid fa-network-wired"></i>
+                    </div>
+                    <h3 class="text-base font-semibold text-slate-300">Ready for IT Request</h3>
+                    <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">Select a test scenario or enter an IT request on the left to watch the 5 agents collaborate live.</p>
+                </div>
+
+                <!-- Active Loading State -->
+                <div id="agentLoading" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center shadow-xl">
+                    <div class="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+                    <h4 class="text-sm font-semibold text-white">Multi-Agent Coordination in Progress...</h4>
+                    <p class="text-xs text-slate-400 mt-1" id="agentLoadingStep">Querying SQLite & classifying with Ollama (llama3.2)...</p>
+                </div>
+
+                <!-- Final Response Outcome Card -->
+                <div id="outcomeCard" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                        <div class="flex items-center space-x-3">
+                            <span id="outcomeBadge" class="text-xs font-bold px-3 py-1 rounded-full border">
+                                RESOLVED
+                            </span>
+                            <h3 class="text-sm font-bold text-white" id="ticketNumberDisplay">INC-1001</h3>
+                        </div>
+                        <span class="text-xs text-slate-400" id="ticketActionDisplay">Close Ticket</span>
+                    </div>
+
+                    <!-- Employee Message -->
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs space-y-2">
+                        <p class="font-semibold text-blue-400"><i class="fa-solid fa-envelope-open-text mr-1"></i> Final Output to Employee:</p>
+                        <p class="text-slate-200 leading-relaxed whitespace-pre-line" id="employeeMessageDisplay"></p>
+                    </div>
+
+                    <!-- Steps Trace Accordion -->
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Agent Thought & Delegation Trace:</h4>
+                        <div id="traceSteps" class="space-y-2.5"></div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <script>
+        function setPreset(text) {
+            document.getElementById('issueInput').value = text;
+        }
+
+        function handleTicketSubmit(e) {
+            e.preventDefault();
+            const empCode = document.getElementById('empSelect').value;
+            const requestText = document.getElementById('issueInput').value.trim();
+            if (!requestText) return;
+
+            document.getElementById('idleTrace').classList.add('hidden');
+            document.getElementById('outcomeCard').classList.add('hidden');
+            document.getElementById('agentLoading').classList.remove('hidden');
+            document.getElementById('submitBtn').disabled = true;
+
+            fetch('/api/submit_ticket', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    emp_code: empCode,
+                    request_text: requestText
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('agentLoading').classList.add('hidden');
+                document.getElementById('submitBtn').disabled = false;
+
+                if (data.success) {
+                    renderAgentOutcome(data.data);
+                } else {
+                    alert('Error running agent workflow: ' + data.error);
+                    document.getElementById('idleTrace').classList.remove('hidden');
+                }
+            })
+            .catch(err => {
+                document.getElementById('agentLoading').classList.add('hidden');
+                document.getElementById('submitBtn').disabled = false;
+                alert('Request failed: ' + err);
+                document.getElementById('idleTrace').classList.remove('hidden');
+            });
+        }
+
+        function renderAgentOutcome(data) {
+            const isResolved = data.is_resolved === 1;
+            const badge = document.getElementById('outcomeBadge');
+            const card = document.getElementById('outcomeCard');
+
+            if (isResolved) {
+                badge.className = "text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+                badge.innerText = "✓ AUTO-RESOLVED";
+            } else {
+                badge.className = "text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30";
+                badge.innerText = "⚠ ESCALATED TO HUMAN";
+            }
+
+            document.getElementById('ticketNumberDisplay').innerText = data.ticket_number;
+            document.getElementById('ticketActionDisplay').innerText = data.response_output.ticket_action || (isResolved ? "Close Ticket" : "Assigned to Tier 2");
+            document.getElementById('employeeMessageDisplay').innerText = data.response_output.employee_message || "Resolution provided.";
+
+            // Render detailed trace cards
+            const stepsContainer = document.getElementById('traceSteps');
+            stepsContainer.innerHTML = '';
+
+            data.trace.forEach(t => {
+                const stepCard = document.createElement('div');
+                stepCard.className = 'bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-xs space-y-1.5';
+                stepCard.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-5 h-5 rounded-full bg-blue-600/20 text-blue-400 flex items-center justify-center text-[10px] font-bold">${t.step}</span>
+                            <span class="font-bold text-white"><i class="fa-solid ${t.icon} mr-1 text-blue-400"></i> ${t.agent}</span>
+                        </div>
+                        <span class="text-[11px] text-slate-400">${t.action}</span>
+                    </div>
+                    <div class="p-2 bg-slate-900 rounded-lg text-[11px] text-slate-300 font-mono overflow-x-auto">
+                        <pre class="whitespace-pre-wrap">${JSON.stringify(t.output, null, 2)}</pre>
+                    </div>
+                `;
+                stepsContainer.appendChild(stepCard);
+            });
+
+            card.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic AI Professional Portfolio Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-indigo-500 selection:text-white">
+
+    <!-- Top Navigation -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 h-18 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+                    <i class="fa-solid fa-shapes text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg text-white leading-tight">Agentic AI Assignment Suite</h1>
+                    <p class="text-xs text-slate-400">Master Portfolio • Ollama (llama3.2), LangChain, FAISS, CrewAI, SQLite, Flask</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <div class="flex items-center space-x-2 px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-xs">
+                    <span class="w-2 h-2 rounded-full {{ 'bg-emerald-400 animate-pulse' if health.connected else 'bg-rose-500' }}"></span>
+                    <span class="text-slate-300">Ollama: <strong class="text-white">{{ health.active_model }}</strong></span>
+                </div>
+                <button onclick="launchAll()" class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition shadow-lg shadow-indigo-500/25 flex items-center space-x-1.5">
+                    <i class="fa-solid fa-play"></i>
+                    <span>Launch All Microservices</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Body Content -->
+    <main class="flex-1 max-w-7xl mx-auto px-6 py-10 w-full space-y-10">
+        
+        <!-- Hero Section -->
+        <div class="bg-gradient-to-r from-slate-900 via-slate-900/90 to-indigo-950/40 border border-slate-800 rounded-3xl p-8 shadow-2xl relative overflow-hidden">
+            <div class="absolute -right-20 -top-20 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="max-w-3xl relative z-10 space-y-4">
+                <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-semibold">
+                    <i class="fa-solid fa-sparkles"></i>
+                    <span>Complete 4-Project Executive Showcase</span>
+                </div>
+                <h2 class="text-3xl font-extrabold text-white tracking-tight leading-tight">
+                    Autonomous Multi-Agent Systems & Generative AI Applications
+                </h2>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    A fully-integrated, production-grade suite implementing all 4 assignments from the specification. Each application is engineered with isolated microservice architecture, clean modular codebases, vector databases, and responsive dark-mode user interfaces.
+                </p>
+                <div class="pt-2 flex flex-wrap gap-4 text-xs text-slate-400">
+                    <span class="flex items-center space-x-1.5"><i class="fa-solid fa-check text-emerald-400"></i><span>100% Local Privacy (Ollama LLM)</span></span>
+                    <span class="flex items-center space-x-1.5"><i class="fa-solid fa-check text-emerald-400"></i><span>FAISS & Pinecone Vector Embeddings</span></span>
+                    <span class="flex items-center space-x-1.5"><i class="fa-solid fa-check text-emerald-400"></i><span>Sequential Agent Workflows</span></span>
+                    <span class="flex items-center space-x-1.5"><i class="fa-solid fa-check text-emerald-400"></i><span>SQLite Relational Storage</span></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4 Projects Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            
+            <!-- Project 01: Quiz Generator -->
+            <div class="bg-slate-900 border border-slate-800 hover:border-indigo-500/50 rounded-3xl p-7 shadow-xl transition-all duration-300 flex flex-col justify-between group">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 rounded-2xl bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 flex items-center justify-center text-2xl group-hover:scale-105 transition">
+                                <i class="fa-solid fa-brain"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-bold text-indigo-400 tracking-wider uppercase">Project 01</span>
+                                <h3 class="text-lg font-bold text-white">AI-Powered Quiz Generator</h3>
+                            </div>
+                        </div>
+                        <span class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 font-semibold border border-slate-700">Port 5001</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-5">
+                        Automatically parses PDF & TXT study materials, creates semantic vector embeddings, and prompts Ollama LLM to synthesize validated multiple-choice questions (MCQs) with full explanations and instant interactive scoring.
+                    </p>
+                    <div class="flex flex-wrap gap-2 mb-6 text-[11px]">
+                        <span class="bg-slate-950 text-indigo-300 border border-indigo-500/30 px-2.5 py-1 rounded-lg">LangChain</span>
+                        <span class="bg-slate-950 text-slate-300 border border-slate-800 px-2.5 py-1 rounded-lg">Vector DB</span>
+                        <span class="bg-slate-950 text-slate-300 border border-slate-800 px-2.5 py-1 rounded-lg">Ollama llama3.2</span>
+                        <span class="bg-slate-950 text-slate-300 border border-slate-800 px-2.5 py-1 rounded-lg">Assessment Mode</span>
+                    </div>
+                </div>
+                <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between">
+                    <span class="flex items-center space-x-2 text-xs text-slate-400">
+                        <span class="w-2.5 h-2.5 rounded-full {{ 'bg-emerald-400 animate-pulse' if status_map.quiz_generator else 'bg-amber-400' }}"></span>
+                        <span>{{ 'Active & Running' if status_map.quiz_generator else 'Ready to Launch' }}</span>
+                    </span>
+                    <a href="http://127.0.0.1:5001" target="_blank" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center space-x-1.5 shadow-md shadow-indigo-600/30">
+                        <span>Open Application</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Project 02: Hybrid RAG Chatbot -->
+            <div class="bg-slate-900 border border-slate-800 hover:border-emerald-500/50 rounded-3xl p-7 shadow-xl transition-all duration-300 flex flex-col justify-between group">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-2xl group-hover:scale-105 transition">
+                                <i class="fa-solid fa-comments"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-bold text-emerald-400 tracking-wider uppercase">Project 02</span>
+                                <h3 class="text-lg font-bold text-white">Hybrid RAG Chatbot</h3>
+                            </div>
+                        </div>
+                        <span class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 font-semibold border border-slate-700">Port 5002</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-5">
+                        High-performance question answering system utilizing FAISS dense vector search. Synthesizes responses by blending verified document passages with foundational LLM reasoning, including exact page and source citations.
+                    </p>
+                    <div class="flex flex-wrap gap-2 mb-6 text-[11px]">
+                        <span class="bg-slate-950 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-lg">FAISS Vector Store</span>
+                        <span class="bg-slate-950 text-slate-300 border border-slate-800 px-2.5 py-1 rounded-lg">Hybrid Answering</span>
+                        <span class="bg-slate-950 text-slate-300 border border-slate-800 px-2.5 py-1 rounded-lg">Ollama llama3.2</span>
+                        <span class="bg-slate-950 text-slate-300 border border-slate-800 px-2.5 py-1 rounded-lg">Citation Cards</span>
+                    </div>
+                </div>
+                <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between">
+                    <span class="flex items-center space-x-2 text-xs text-slate-400">
+                        <span class="w-2.5 h-2.5 rounded-full {{ 'bg-emerald-400 animate-pulse' if status_map.rag_chatbot else 'bg-amber-400' }}"></span>
+                        <span>{{ 'Active & Running' if status_map.rag_chatbot else 'Ready to Launch' }}</span>
+                    </span>
+                    <a href="http://127.0.0.1:5002" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center space-x-1.5 shadow-md shadow-emerald-600/30">
+                        <span>Open Application</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Project 03: Multi-Agent IT Service Desk -->
+            <div class="bg-slate-900 border border-slate-800 hover:border-blue-500/50 rounded-3xl p-7 shadow-xl transition-all duration-300 flex flex-col justify-between group">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 rounded-2xl bg-blue-600/20 text-blue-400 border border-blue-500/30 flex items-center justify-center text-2xl group-hover:scale-105 transition">
+                                <i class="fa-solid fa-headset"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-bold text-blue-400 tracking-wider uppercase">Project 03</span>
+                                <h3 class="text-lg font-bold text-white">Multi-Agent IT Service Desk</h3>
+                            </div>
+                        </div>
+                        <span class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 font-semibold border border-slate-700">Port 5003</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-5">
+                        Autonomous IT management workflow executing Slide 5's exact design: 5 specialized agents (Manager, Troubleshooting, Knowledge, Database, Response) collaborate to diagnose IT issues, verify device info in SQLite, and resolve or escalate tickets.
+                    </p>
+                    <div class="flex flex-wrap gap-2 mb-6 text-[11px]">
+                        <span class="bg-slate-950 text-blue-300 border border-blue-500/30 px-2.5 py-1 rounded-lg">5 Agent Pipeline</span>
+                        <span class="bg-slate-950 text-slate-300 border border-slate-800 px-2.5 py-1 rounded-lg">SQLite DB</span>
+                        <span class="bg-slate-950 text-slate-300 border border-slate-800 px-2.5 py-1 rounded-lg">Slide 5 Architecture</span>
+                        <span class="bg-slate-950 text-slate-300 border border-slate-800 px-2.5 py-1 rounded-lg">Live Telemetry</span>
+                    </div>
+                </div>
+                <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between">
+                    <span class="flex items-center space-x-2 text-xs text-slate-400">
+                        <span class="w-2.5 h-2.5 rounded-full {{ 'bg-emerald-400 animate-pulse' if status_map.it_service_desk else 'bg-amber-400' }}"></span>
+                        <span>{{ 'Active & Running' if status_map.it_service_desk else 'Ready to Launch' }}</span>
+                    </span>
+                    <a href="http://127.0.0.1:5003" target="_blank" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center space-x-1.5 shadow-md shadow-blue-600/30">
+                        <span>Open Application</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Project 04: AI Study Assistant -->
+            <div class="bg-slate-900 border border-slate-800 hover:border-purple-500/50 rounded-3xl p-7 shadow-xl transition-all duration-300 flex flex-col justify-between group">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 rounded-2xl bg-purple-600/20 text-purple-400 border border-purple-500/30 flex items-center justify-center text-2xl group-hover:scale-105 transition">
+                                <i class="fa-solid fa-graduation-cap"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-bold text-purple-400 tracking-wider uppercase">Project 04</span>
+                                <h3 class="text-lg font-bold text-white">AI Study Assistant (CrewAI & Pinecone)</h3>
+                            </div>
+                        </div>
+                        <span class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 font-semibold border border-slate-700">Port 5004</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-5">
+                        Multi-agent sequential study crew implementing Slide 8's architecture: Research Agent queries Pinecone/vector store &rarr; Analysis Agent synthesizes deep study draft &rarr; Review Agent validates facts with groundedness scoring to ensure zero hallucinations.
+                    </p>
+                    <div class="flex flex-wrap gap-2 mb-6 text-[11px]">
+                        <span class="bg-slate-950 text-purple-300 border border-purple-500/30 px-2.5 py-1 rounded-lg">CrewAI Workflow</span>
+                        <span class="bg-slate-950 text-slate-300 border border-slate-800 px-2.5 py-1 rounded-lg">Pinecone DB</span>
+                        <span class="bg-slate-950 text-slate-300 border border-slate-800 px-2.5 py-1 rounded-lg">Review Fact-checker</span>
+                        <span class="bg-slate-950 text-slate-300 border border-slate-800 px-2.5 py-1 rounded-lg">Groundedness Score</span>
+                    </div>
+                </div>
+                <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between">
+                    <span class="flex items-center space-x-2 text-xs text-slate-400">
+                        <span class="w-2.5 h-2.5 rounded-full {{ 'bg-emerald-400 animate-pulse' if status_map.study_assistant else 'bg-amber-400' }}"></span>
+                        <span>{{ 'Active & Running' if status_map.study_assistant else 'Ready to Launch' }}</span>
+                    </span>
+                    <a href="http://127.0.0.1:5004" target="_blank" class="bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center space-x-1.5 shadow-md shadow-purple-600/30">
+                        <span>Open Application</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 bg-slate-950 py-6 text-center text-xs text-slate-500">
+        Agentic AI Assignment Suite • Built with Flask, LangChain, Ollama (llama3.2), FAISS, Pinecone, and SQLite
+    </footer>
+
+    <script>
+        function launchAll() {
+            fetch('/api/launch_all', { method: 'POST' })
+            .then(res => res.json())
+            .then(data => {
+                alert('All 4 project microservices launched successfully!');
+                window.location.reload();
+            })
+            .catch(err => alert('Failed to launch microservices: ' + err));
+        }
+    </script>
+</body>
+</html>

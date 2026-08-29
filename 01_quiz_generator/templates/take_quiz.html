@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessment Mode | {{ quiz.title }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans">
+
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <a href="/" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 transition flex items-center space-x-1">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Back to Dashboard</span>
+                </a>
+                <span class="text-slate-600">|</span>
+                <span class="text-xs font-semibold text-slate-200 truncate max-w-xs">{{ quiz.title }}</span>
+            </div>
+            <div class="flex items-center space-x-3">
+                <div class="px-3 py-1 bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 rounded-lg text-xs font-semibold">
+                    <i class="fa-solid fa-clock mr-1"></i> <span id="timerText">00:00</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-4xl mx-auto px-6 py-8 w-full">
+        
+        <!-- Quiz Meta Banner -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 mb-6 shadow-xl flex items-center justify-between">
+            <div>
+                <h2 class="text-lg font-bold text-white">{{ quiz.title }}</h2>
+                <p class="text-xs text-slate-400 mt-1">Total: <strong class="text-indigo-400">{{ quiz.questions|length }} Questions</strong> • Difficulty: <strong class="text-indigo-400">{{ quiz.difficulty }}</strong></p>
+            </div>
+            <div class="text-right">
+                <span class="text-xs text-slate-400 block mb-1">Progress</span>
+                <span class="text-sm font-bold text-indigo-400" id="progressCount">0 / {{ quiz.questions|length }} Answered</span>
+            </div>
+        </div>
+
+        <!-- Questions Form -->
+        <form id="quizForm" class="space-y-6">
+            {% for q in quiz.questions %}
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl question-block" data-qid="{{ q.id }}">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-indigo-600/20 text-indigo-400 border border-indigo-500/30">Question {{ loop.index }} of {{ quiz.questions|length }}</span>
+                    <span class="text-xs text-slate-400 font-medium">{{ q.topic }}</span>
+                </div>
+                <h3 class="text-sm font-semibold text-white mb-4 leading-relaxed">{{ q.question }}</h3>
+
+                <!-- Options -->
+                <div class="space-y-2.5">
+                    {% for key, val in q.options.items() %}
+                    <label class="option-label flex items-center space-x-3 p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:bg-slate-800/80 hover:border-slate-700 cursor-pointer transition">
+                        <input type="radio" name="q_{{ q.id }}" value="{{ key }}" onchange="updateProgress()" class="w-4 h-4 text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500 focus:ring-2" />
+                        <span class="font-bold text-xs text-indigo-400">{{ key }}.</span>
+                        <span class="text-xs text-slate-200 flex-1">{{ val }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+
+                <!-- Explanation container (shown post-submit) -->
+                <div id="explanation_{{ q.id }}" class="hidden mt-4 p-4 rounded-xl text-xs"></div>
+            </div>
+            {% endfor %}
+
+            <!-- Submit Section -->
+            <div class="flex justify-end pt-4 pb-12">
+                <button type="button" id="submitQuizBtn" onclick="submitAssessment()" class="py-3 px-8 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-500/25 transition flex items-center space-x-2">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>Submit Assessment & View Score</span>
+                </button>
+            </div>
+        </form>
+
+        <!-- Score Modal / Summary Overlay -->
+        <div id="scoreSummary" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-8 text-center shadow-2xl space-y-5">
+                <div id="scoreIcon" class="w-20 h-20 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-3xl mx-auto">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-white" id="scoreVerdict">Assessment Completed!</h3>
+                    <p class="text-xs text-slate-400 mt-1">Here is your assessment performance report.</p>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex items-center justify-around">
+                    <div>
+                        <span class="text-2xl font-bold text-white" id="scorePctDisplay">0%</span>
+                        <span class="text-[11px] text-slate-400 block">Overall Score</span>
+                    </div>
+                    <div class="w-px h-8 bg-slate-800"></div>
+                    <div>
+                        <span class="text-2xl font-bold text-indigo-400" id="correctCountDisplay">0 / 0</span>
+                        <span class="text-[11px] text-slate-400 block">Correct Answers</span>
+                    </div>
+                </div>
+                <div class="flex space-x-3">
+                    <button onclick="closeSummaryModal()" class="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl border border-slate-700 transition">
+                        Review Answer Explanations
+                    </button>
+                    <a href="/" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl transition flex items-center justify-center">
+                        Generate New Quiz
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        const quizId = "{{ quiz.quiz_id }}";
+        const totalQuestions = {{ quiz.questions|length }};
+        let secondsElapsed = 0;
+
+        // Timer
+        const timerInterval = setInterval(() => {
+            secondsElapsed++;
+            const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+            const secs = String(secondsElapsed % 60).padStart(2, '0');
+            document.getElementById('timerText').innerText = `${mins}:${secs}`;
+        }, 1000);
+
+        function updateProgress() {
+            const checked = document.querySelectorAll('input[type="radio"]:checked').length;
+            document.getElementById('progressCount').innerText = `${checked} / ${totalQuestions} Answered`;
+        }
+
+        function submitAssessment() {
+            clearInterval(timerInterval);
+            const answers = {};
+            document.querySelectorAll('.question-block').forEach(block => {
+                const qid = block.getAttribute('data-qid');
+                const selected = block.querySelector(`input[name="q_${qid}"]:checked`);
+                if (selected) {
+                    answers[qid] = selected.value;
+                }
+            });
+
+            fetch('/api/grade_quiz', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    quiz_id: quizId,
+                    answers: answers
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    displayGrading(data);
+                } else {
+                    alert('Error grading quiz: ' + data.error);
+                }
+            })
+            .catch(err => alert('Grading request failed: ' + err));
+        }
+
+        function displayGrading(data) {
+            document.getElementById('submitQuizBtn').classList.add('hidden');
+            document.getElementById('scorePctDisplay').innerText = `${data.score_pct}%`;
+            document.getElementById('correctCountDisplay').innerText = `${data.correct_count} / ${data.total_questions}`;
+
+            if (data.score_pct >= 70) {
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+                document.getElementById('scoreVerdict').innerText = "Excellent Work!";
+            } else {
+                document.getElementById('scoreVerdict').innerText = "Assessment Finished";
+            }
+
+            // Reveal explanations for each question
+            data.results.forEach(res => {
+                const expBox = document.getElementById(`explanation_${res.id}`);
+                if (expBox) {
+                    expBox.classList.remove('hidden');
+                    if (res.is_correct) {
+                        expBox.className = "mt-4 p-4 rounded-xl text-xs bg-emerald-500/10 border border-emerald-500/30 text-emerald-300";
+                        expBox.innerHTML = `<strong><i class="fa-solid fa-circle-check mr-1"></i> Correct!</strong> Selected: ${res.selected_answer}.<br><span class="text-slate-300 mt-1 block">${res.explanation}</span>`;
+                    } else {
+                        expBox.className = "mt-4 p-4 rounded-xl text-xs bg-rose-500/10 border border-rose-500/30 text-rose-300";
+                        expBox.innerHTML = `<strong><i class="fa-solid fa-circle-xmark mr-1"></i> Incorrect.</strong> Your Answer: ${res.selected_answer || 'None'}. Correct Answer: <strong>${res.correct_answer}</strong>.<br><span class="text-slate-300 mt-1 block">${res.explanation}</span>`;
+                    }
+                }
+            });
+
+            document.getElementById('scoreSummary').classList.remove('hidden');
+        }
+
+        function closeSummaryModal() {
+            document.getElementById('scoreSummary').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

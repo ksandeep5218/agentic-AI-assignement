@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Study Assistant | Assignment 04</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            500: '#a855f7',
+                            600: '#9333ea',
+                            700: '#7e22ce',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-purple-500 selection:text-white">
+
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <a href="/" class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-600 to-pink-500 flex items-center justify-center text-white shadow-lg shadow-purple-500/30">
+                        <i class="fa-solid fa-graduation-cap text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg text-white leading-tight">AI Study Assistant</h1>
+                        <p class="text-xs text-purple-400 font-medium">Assignment 04 • CrewAI Pipeline & Pinecone Vector Store</p>
+                    </div>
+                </a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2 px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-xs">
+                    <span class="w-2 h-2 rounded-full {{ 'bg-emerald-400 animate-pulse' if health.connected else 'bg-rose-500' }}"></span>
+                    <span class="text-slate-300">Vector Engine: <strong class="text-white" id="vectorBackend">{{ vstatus.backend }}</strong></span>
+                </div>
+                <a href="http://127.0.0.1:5000" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-grid-2 text-purple-400"></i>
+                    <span>All Projects Hub</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl mx-auto px-6 py-6 w-full grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Column: Study Material & Question Submission -->
+        <div class="lg:col-span-5 space-y-5">
+            
+            <!-- Upload Box -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <h2 class="text-sm font-semibold text-white mb-1 flex items-center space-x-2">
+                    <i class="fa-solid fa-cloud-arrow-up text-purple-400"></i>
+                    <span>1. Upload Study Materials (PDF / Notes)</span>
+                </h2>
+                <p class="text-xs text-slate-400 mb-3">Ingests text into Pinecone / semantic vector store for the Research Agent.</p>
+
+                <div id="dropZone" class="border-2 border-dashed border-slate-700 hover:border-purple-500/70 bg-slate-950/60 rounded-xl p-4 text-center cursor-pointer transition">
+                    <input type="file" id="materialFileInput" accept=".pdf,.txt,.md" class="hidden" />
+                    <i class="fa-solid fa-book-open text-2xl text-purple-400 mb-2"></i>
+                    <p class="text-xs font-medium text-slate-200" id="uploadLabel">Drop PDF study material or click to browse</p>
+                </div>
+
+                <div id="materialsList" class="mt-3 space-y-2 max-h-32 overflow-y-auto">
+                    {% for m in materials %}
+                    <div class="p-2.5 bg-slate-950/70 border border-slate-800 rounded-xl flex items-center justify-between text-xs">
+                        <span class="text-slate-200 truncate">{{ m.filename }}</span>
+                        <span class="text-[10px] bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded-full">{{ m.chunks_count }} chunks</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Crew Question Form -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <h2 class="text-sm font-semibold text-white mb-1 flex items-center space-x-2">
+                    <i class="fa-solid fa-circle-question text-purple-400"></i>
+                    <span>2. Ask the Study Crew</span>
+                </h2>
+                <p class="text-xs text-slate-400 mb-3">Triggers the 3-agent Crew: <strong>Research</strong> &rarr; <strong>Analysis</strong> &rarr; <strong>Review</strong>.</p>
+
+                <form id="studyForm" onsubmit="handleStudySubmit(event)" class="space-y-3">
+                    <textarea id="questionInput" rows="4" placeholder="e.g. Explain how gradient descent optimizes neural network parameters with examples..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 focus:outline-none focus:border-purple-500 transition" required></textarea>
+
+                    <div>
+                        <span class="text-[11px] text-slate-400 block mb-1.5 font-medium">Suggested Prompts:</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="setStudyPrompt('Explain the core architecture, key equations, and practical applications in this document.')" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-purple-300 px-2.5 py-1 rounded-lg border border-slate-700 transition">
+                                📚 Deep concept explanation
+                            </button>
+                            <button type="button" onclick="setStudyPrompt('Create a revision study guide summarizing all definitions and exam takeaways.')" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-purple-300 px-2.5 py-1 rounded-lg border border-slate-700 transition">
+                                📝 Revision study guide
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="askBtn" class="w-full py-3 px-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white text-xs font-semibold rounded-xl shadow-lg shadow-purple-500/25 transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-users-gear"></i>
+                        <span>Run CrewAI Multi-Agent Pipeline</span>
+                    </button>
+                </form>
+            </div>
+
+        </div>
+
+        <!-- Right Column: Live Crew Pipeline & Verified Output -->
+        <div class="lg:col-span-7 space-y-5">
+            
+            <!-- Crew Roles Visualizer Banner (Matching Slide 8) -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">CrewAI Sequential Collaboration Crew</h3>
+                    <span class="text-[10px] bg-purple-500/10 text-purple-300 border border-purple-500/20 px-2 py-0.5 rounded-full font-semibold">Slide 8 Specification</span>
+                </div>
+                <div class="grid grid-cols-3 gap-3 text-center text-xs">
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                        <i class="fa-solid fa-magnifying-glass text-purple-400 text-lg mb-1 block"></i>
+                        <strong class="text-white block">1. Research Agent</strong>
+                        <span class="text-[11px] text-slate-400">Pinecone / Vector Search</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                        <i class="fa-solid fa-brain text-pink-400 text-lg mb-1 block"></i>
+                        <strong class="text-white block">2. Analysis Agent</strong>
+                        <span class="text-[11px] text-slate-400">Synthesize Study Draft</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                        <i class="fa-solid fa-clipboard-check text-emerald-400 text-lg mb-1 block"></i>
+                        <strong class="text-white block">3. Review Agent</strong>
+                        <span class="text-[11px] text-slate-400">Fact-check & Hallucination Check</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Output Container -->
+            <div id="outputContainer" class="space-y-4">
+                
+                <!-- Idle Placeholder -->
+                <div id="idleBox" class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-12 text-center">
+                    <div class="w-16 h-16 rounded-2xl bg-slate-800 text-slate-500 flex items-center justify-center text-2xl mx-auto mb-4">
+                        <i class="fa-solid fa-atom"></i>
+                    </div>
+                    <h3 class="text-base font-semibold text-slate-300">Ready for Study Request</h3>
+                    <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">Upload a document or ask a study question on the left to activate the Research, Analysis, and Review agents.</p>
+                </div>
+
+                <!-- Loading State -->
+                <div id="crewLoading" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center shadow-xl">
+                    <div class="w-12 h-12 border-4 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+                    <h4 class="text-sm font-semibold text-white">CrewAI Agents Collaborating...</h4>
+                    <p class="text-xs text-slate-400 mt-1">Research Agent fetching context &rarr; Analysis Agent synthesizing &rarr; Review Agent verifying facts...</p>
+                </div>
+
+                <!-- Final Answer & Crew Steps Card -->
+                <div id="crewResultCard" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-5">
+                    
+                    <!-- Groundedness Header Banner -->
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center space-x-1.5" id="verdictBadge">
+                                <i class="fa-solid fa-shield-check"></i>
+                                <span id="verdictText">VERIFIED & GROUNDED</span>
+                            </span>
+                            <span class="text-xs text-slate-400">Groundedness Score: <strong class="text-emerald-400" id="groundedScore">98%</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- Final Verified Study Answer -->
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-5 text-xs text-slate-200 leading-relaxed shadow-sm">
+                        <h4 class="font-bold text-sm text-purple-400 mb-3 flex items-center space-x-2">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                            <span>Verified Study Guide & Pedagogical Answer:</span>
+                        </h4>
+                        <div id="finalAnswerContent" class="prose prose-invert prose-xs max-w-none"></div>
+                    </div>
+
+                    <!-- Crew Steps Accordion -->
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Agent Collaboration & Step-by-Step Findings:</h4>
+                        <div id="crewStepsContainer" class="space-y-2.5"></div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('materialFileInput');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-purple-500'); });
+        dropZone.addEventListener('dragleave', () => { dropZone.classList.remove('border-purple-500'); });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-purple-500');
+            if (e.dataTransfer.files.length) uploadMaterial(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) uploadMaterial(e.target.files[0]);
+        });
+
+        function uploadMaterial(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            document.getElementById('uploadLabel').innerText = `Indexing ${file.name}...`;
+
+            fetch('/api/upload_material', { method: 'POST', body: formData })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('uploadLabel').innerText = `Uploaded: ${file.name}`;
+                    const list = document.getElementById('materialsList');
+                    const item = document.createElement('div');
+                    item.className = 'p-2.5 bg-slate-950/70 border border-slate-800 rounded-xl flex items-center justify-between text-xs';
+                    item.innerHTML = `<span class="text-slate-200 truncate">${data.material.filename}</span><span class="text-[10px] bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded-full">${data.material.chunks_count} chunks</span>`;
+                    list.prepend(item);
+                } else {
+                    alert('Upload failed: ' + data.error);
+                }
+            })
+            .catch(err => alert('Upload error: ' + err));
+        }
+
+        function setStudyPrompt(text) {
+            document.getElementById('questionInput').value = text;
+        }
+
+        function handleStudySubmit(e) {
+            e.preventDefault();
+            const question = document.getElementById('questionInput').value.trim();
+            if (!question) return;
+
+            document.getElementById('idleBox').classList.add('hidden');
+            document.getElementById('crewResultCard').classList.add('hidden');
+            document.getElementById('crewLoading').classList.remove('hidden');
+            document.getElementById('askBtn').disabled = true;
+
+            fetch('/api/ask_crew', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ question: question })
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('crewLoading').classList.add('hidden');
+                document.getElementById('askBtn').disabled = false;
+
+                if (data.success) {
+                    renderCrewResult(data.data);
+                } else {
+                    alert('Error executing study crew: ' + data.error);
+                    document.getElementById('idleBox').classList.remove('hidden');
+                }
+            })
+            .catch(err => {
+                document.getElementById('crewLoading').classList.add('hidden');
+                document.getElementById('askBtn').disabled = false;
+                alert('Request failed: ' + err);
+                document.getElementById('idleBox').classList.remove('hidden');
+            });
+        }
+
+        function renderCrewResult(data) {
+            document.getElementById('groundedScore').innerText = `${data.groundedness_score}%`;
+            document.getElementById('verdictText').innerText = data.verdict.replace('_', ' ');
+            document.getElementById('finalAnswerContent').innerHTML = marked.parse(data.final_answer);
+
+            const stepsContainer = document.getElementById('crewStepsContainer');
+            stepsContainer.innerHTML = '';
+
+            data.crew_log.forEach(step => {
+                const card = document.createElement('div');
+                card.className = 'bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-xs space-y-1.5';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-5 h-5 rounded-full bg-purple-600/20 text-purple-400 flex items-center justify-center text-[10px] font-bold">${step.step}</span>
+                            <span class="font-bold text-white"><i class="fa-solid ${step.icon} mr-1 text-purple-400"></i> ${step.agent}</span>
+                        </div>
+                        <span class="text-[11px] text-slate-400">${step.role}</span>
+                    </div>
+                    <p class="text-slate-300 text-[11px]">${step.output_summary}</p>
+                `;
+                stepsContainer.appendChild(card);
+            });
+
+            document.getElementById('crewResultCard').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
